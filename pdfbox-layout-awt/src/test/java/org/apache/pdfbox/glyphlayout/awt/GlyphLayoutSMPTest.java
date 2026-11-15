@@ -39,8 +39,6 @@ import org.apache.pdfbox.pdmodel.font.PDType0Font;
 import org.apache.pdfbox.text.PDFTextStripper;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledForJreRange;
-import org.junit.jupiter.api.condition.JRE;
 
 /**
  * Examples for Supplementary Multilingual Plane with GlyphLayoutProcessorAwt that require a
@@ -195,7 +193,7 @@ class GlyphLayoutSMPTest extends TestBase
 
             PDFTextStripper stripper = new PDFTextStripper();
             String s = stripper.getText(doc).replace("\r", "");
-            String sStripped = s.strip();
+            String sStripped = s.trim();
 
             String[] lines
                     = Arrays.stream((TEXT_INTRO + "\n" + "Font used: NotoSansMath-Regular" + "\n" + MATHEMATICAL)
