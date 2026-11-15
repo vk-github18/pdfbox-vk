@@ -28,6 +28,7 @@ import java.io.Writer;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.AbstractGlyphLayoutProcessor;
 
@@ -48,7 +49,6 @@ import org.junit.jupiter.api.condition.JRE;
  *
  * @author Volker Kunert
  */
-@EnabledForJreRange(min = JRE.JAVA_9)
 class GlyphLayoutSMPTest extends TestBase
 {
     private static final String TEXT_INTRO =
@@ -195,7 +195,7 @@ class GlyphLayoutSMPTest extends TestBase
 
             PDFTextStripper stripper = new PDFTextStripper();
             String s = stripper.getText(doc).replace("\r", "");
-            String sStripped = s.trim();
+            String sStripped = s.strip();
 
             String[] lines
                     = Arrays.stream((TEXT_INTRO + "\n" + "Font used: NotoSansMath-Regular" + "\n" + MATHEMATICAL)

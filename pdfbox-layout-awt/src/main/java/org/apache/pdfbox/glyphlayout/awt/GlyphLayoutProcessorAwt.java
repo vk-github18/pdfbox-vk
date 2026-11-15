@@ -51,11 +51,11 @@ public class GlyphLayoutProcessorAwt extends AbstractGlyphLayoutProcessor implem
     private final GlyphLayoutFontLoaderAwt glyphLayoutFontLoaderAwt = createGlyphLayoutFontLoaderAwt();
 
     /**
-     * Constructs a GlyphLayoutProcessorFop with options
+     * Constructs a GlyphLayoutProcessorAwt with options
      *
-     * @param options
+     * @param options options for glyph layout processor
      */
-    public GlyphLayoutProcessorAwt(AbstractGlyphLayoutProcessor.GlyphLayoutProcessorOptions options)
+    public GlyphLayoutProcessorAwt(GlyphLayoutProcessorAwt.GlyphLayoutProcessorOptions options)
     {
         super(options);
     }
