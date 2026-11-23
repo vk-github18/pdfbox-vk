@@ -101,6 +101,19 @@ public class PDType0Font extends PDFont implements PDVectorFont
     }
 
     /**
+     * Protected. Constructor to enable extensions of this class.
+     * @param doc
+     * @param fontBytes
+     * @param embedSubset
+     * @param vertical
+     * @throws IOException
+     */
+    protected PDType0Font(PDDocument doc, byte[] fontBytes, boolean embedSubset, boolean vertical) throws IOException {
+        this(doc, (new TTFParser()).parse(new RandomAccessReadBuffer(fontBytes)),
+                embedSubset, true, vertical);
+    }
+
+    /**
      * Private. Creates a new PDType0Font font for embedding.
      *
      * @param document
