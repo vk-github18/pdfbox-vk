@@ -22,11 +22,15 @@ import java.awt.Font;
 import java.awt.FontFormatException;
 import java.awt.font.FontRenderContext;
 import java.awt.font.GlyphVector;
+import java.awt.font.TextAttribute;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.io.IOException;
 import java.io.InputStream;
+import java.text.AttributedCharacterIterator;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 import org.apache.pdfbox.pdmodel.AbstractGlyphLayoutProcessor;
@@ -200,6 +204,9 @@ public class GlyphLayoutProcessorAwt extends AbstractGlyphLayoutProcessor implem
         int localFlags = bidiLevel % 2 == 0 ? Font.LAYOUT_LEFT_TO_RIGHT : Font.LAYOUT_RIGHT_TO_LEFT;
 
         Font awtFont = glyphLayoutFontLoaderAwt.getAwtFont(font).deriveFont(fontSize);
+        Map m  = new HashMap<AttributedCharacterIterator.Attribute, Object>();
+        m.put(TextAttribute.TRACKING, 1);
+        awtFont = awtFont.deriveFont(m);
 
         checkMissingGlyphs(text, awtFont);
 
