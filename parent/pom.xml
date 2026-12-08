@@ -30,7 +30,7 @@
   <groupId>org.apache.pdfbox</groupId>
   <artifactId>pdfbox-parent</artifactId>
   <packaging>pom</packaging>
-  <version>3.0.8-glyphlayout</version>
+  <version>${pdfbox.version}</version>
 
   <name>Apache PDFBox parent</name>
   <inceptionYear>2002</inceptionYear>
@@ -52,6 +52,8 @@
   </scm>
 
   <properties>
+      <pdfbox.version>3.0.9-SNAPSHOT</pdfbox.version>
+
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
