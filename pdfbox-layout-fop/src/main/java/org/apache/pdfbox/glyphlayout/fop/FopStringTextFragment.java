@@ -27,7 +27,7 @@ import java.text.StringCharacterIterator;
 public class FopStringTextFragment implements TextFragment
 {
 
-    private final String s;
+    protected final String s;
 
     public FopStringTextFragment(String s)
     {

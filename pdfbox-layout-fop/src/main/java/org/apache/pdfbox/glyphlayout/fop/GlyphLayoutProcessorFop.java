@@ -45,14 +45,14 @@ import org.apache.pdfbox.pdmodel.font.PDType0Font;
 public class GlyphLayoutProcessorFop extends AbstractGlyphLayoutProcessor implements GlyphLayoutProcessorInterface
 {
 
-    private final GlyphLayoutFontLoaderFop glyphLayoutFontLoaderFop = createGlyphLayoutFontLoaderFop();
+    protected final GlyphLayoutFontLoaderFop glyphLayoutFontLoaderFop = createGlyphLayoutFontLoaderFop();
 
     /*
         Before you call GlyphMapping.doGlyphMapping to position the glyphs,
         the font size must be multiplied by this factor. Otherwise, the
         positioning is wrong.
      */
-    private static final float FOP_FONTSIZE_FACTOR = 1000f;
+    protected static final float FOP_FONTSIZE_FACTOR = 1000f;
 
     /**
      * Constructs a GlyphLayoutProcessorFop with options

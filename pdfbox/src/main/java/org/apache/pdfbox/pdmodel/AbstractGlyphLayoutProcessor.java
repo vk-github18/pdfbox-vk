@@ -40,15 +40,14 @@ public abstract class AbstractGlyphLayoutProcessor implements GlyphLayoutProcess
     /**
      *
      */
-    private final boolean useActualText;
+    protected final boolean useActualText;
 
     /**
      * Options for GlyphLayoutProcessor
      */
     public static class Options
     {
-
-        private boolean useActualText;
+        protected boolean useActualText;
 
         /**
          * Turn usage of ActualText on. This improves text extraction with non-latin fonts but will

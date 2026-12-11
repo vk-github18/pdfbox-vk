@@ -48,7 +48,7 @@ public class GlyphLayoutFontLoaderAwt
     /**
      * Mapping from PDFBox font to AWT font
      */
-    private final Map<PDType0Font, Font> awtFontMap = new ConcurrentHashMap<>();
+    protected final Map<PDType0Font, Font> awtFontMap = new ConcurrentHashMap<>();
 
     /**
      * Loads the AWT font needed for layout
