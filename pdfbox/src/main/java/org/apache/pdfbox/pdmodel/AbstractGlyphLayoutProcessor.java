@@ -37,9 +37,6 @@ import java.util.Objects;
  */
 public abstract class AbstractGlyphLayoutProcessor implements GlyphLayoutProcessorInterface
 {
-    /**
-     *
-     */
     protected final boolean useActualText;
 
     /**
@@ -47,7 +44,12 @@ public abstract class AbstractGlyphLayoutProcessor implements GlyphLayoutProcess
      */
     public static class Options
     {
-        protected boolean useActualText;
+        private boolean useActualText;
+
+        public Options()
+        {
+            useActualText = false;
+        }
 
         /**
          * Turn usage of ActualText on. This improves text extraction with non-latin fonts but will
