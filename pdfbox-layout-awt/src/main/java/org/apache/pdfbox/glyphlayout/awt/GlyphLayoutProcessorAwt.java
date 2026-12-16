@@ -48,7 +48,7 @@ import org.apache.pdfbox.pdmodel.font.PDType0Font;
  */
 public class GlyphLayoutProcessorAwt extends AbstractGlyphLayoutProcessor implements GlyphLayoutProcessorInterface
 {
-    protected final GlyphLayoutFontLoaderAwt glyphLayoutFontLoaderAwt;
+    protected final GlyphLayoutFontLoaderAwt glyphLayoutFontLoaderAwt = createGlyphLayoutFontLoaderAwt();
 
     /**
      * Constructs a GlyphLayoutProcessorAwt with options
@@ -58,7 +58,6 @@ public class GlyphLayoutProcessorAwt extends AbstractGlyphLayoutProcessor implem
     public GlyphLayoutProcessorAwt(GlyphLayoutProcessorAwt.Options options)
     {
         super(options);
-        glyphLayoutFontLoaderAwt = createGlyphLayoutFontLoaderAwt(options);
     }
 
     /**
@@ -67,14 +66,13 @@ public class GlyphLayoutProcessorAwt extends AbstractGlyphLayoutProcessor implem
      */
     public GlyphLayoutProcessorAwt()
     {
-        glyphLayoutFontLoaderAwt = createGlyphLayoutFontLoaderAwt(new GlyphLayoutProcessorAwt.Options());
     }
 
     /**
      * Create GlyphLayoutFontLoaderAwt
      * can be overridden by subclasses
      */
-    protected GlyphLayoutFontLoaderAwt createGlyphLayoutFontLoaderAwt(GlyphLayoutProcessorAwt.Options options) {
+    protected GlyphLayoutFontLoaderAwt createGlyphLayoutFontLoaderAwt() {
         return new GlyphLayoutFontLoaderAwt();
     }
 
