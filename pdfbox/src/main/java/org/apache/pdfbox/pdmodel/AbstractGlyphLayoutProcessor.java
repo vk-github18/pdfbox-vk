@@ -44,7 +44,7 @@ public abstract class AbstractGlyphLayoutProcessor implements GlyphLayoutProcess
      */
     public static class Options
     {
-        private boolean useActualText;
+        protected boolean useActualText;
 
         public Options()
         {
