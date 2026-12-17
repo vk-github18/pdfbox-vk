@@ -17,6 +17,7 @@
 
 package org.apache.pdfbox.glyphlayout.awt;
 
+import org.apache.pdfbox.io.IOUtils;
 import org.apache.pdfbox.io.RandomAccessReadBuffer;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.font.PDFont;
@@ -125,7 +126,7 @@ public class GlyphLayoutFontLoaderAwt
         Objects.requireNonNull(inputStream, "InputStream must not be null");
 
         // Copy font stream into memory to read it twice for creation of PDType0Font and AWT Font
-        byte[] fontBytes = inputStream.readAllBytes();
+        byte[] fontBytes = IOUtils.toByteArray(inputStream);
         PDType0Font pdType0Font = loadPDType0Font(pdDocument, fontBytes, embedSubset);
         loadAwtFont(pdType0Font, fontBytes, fontOptions);
         return pdType0Font;
