@@ -171,7 +171,7 @@ public class GlyphLayoutFontLoaderAwt
      * @throws IOException if an i/o error occurs
      * @throws FontFormatException if the font format is wrong
      */
-    protected Font getAwtFont(InputStream inputStream, FontOptions fontOptions,
+    protected synchronized Font getAwtFont(InputStream inputStream, FontOptions fontOptions,
                                String key) throws IOException, FontFormatException {
         AwtFontCache awtFontCache = AwtFontCache.getInstance();
         Font awtFont = awtFontCache.get(key);
