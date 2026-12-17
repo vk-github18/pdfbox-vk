@@ -23,6 +23,7 @@ import java.awt.font.TextAttribute;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.ref.SoftReference;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -147,19 +148,55 @@ public class GlyphLayoutFontLoaderAwt
     {
         if (fontOptions == null)
         {
-            fontOptions = new FontOptions();
+            fontOptions = new GlyphLayoutFontLoaderAwt.FontOptions();
         }
         if (!awtFontMap.containsKey(pdType0Font))
         {
             try (ByteArrayInputStream bais = new ByteArrayInputStream(fontBytes)) {
                 int hashCode = Arrays.hashCode(fontBytes);
                 int size = fontBytes.length;
-                Font awtFont = Font.createFont(Font.TRUETYPE_FONT, bais)
-                        .deriveFont(fontOptions.getTextAttributes());
+                String key = String.format("%s-%s-%d-%d", pdType0Font.getName(), fontOptions.getAttributeString(),
+                        hashCode, size);
+                Font awtFont = getAwtFont(bais, fontOptions, key);
                 awtFontMap.put(pdType0Font, awtFont);
             }
         }
+
     }
+
+    protected  Font getAwtFont(InputStream inputStream, FontOptions fontOptions,
+                               String key) throws IOException, FontFormatException {
+        Font awtFont = awtFontCache.get(key);
+        if (awtFont == null) {
+            System.out.println("Creating font for " + key);
+            awtFont = Font.createFont(Font.TRUETYPE_FONT, inputStream)
+                    .deriveFont(fontOptions.getTextAttributes());
+            awtFontCache.put(key, awtFont);
+        }
+        return awtFont;
+    }
+
+    // See PdfBox FontCache
+    private static class AwtFontCache {
+        private final Map<String, SoftReference<Font>> cache = new ConcurrentHashMap<>();
+
+        /**
+         */
+        public void put(String key, Font font)
+        {
+            cache.put(key, new SoftReference<>(font));
+        }
+
+        /**
+         */
+        public Font get(String key)
+        {
+            SoftReference<Font> reference = cache.get(key);
+            return reference != null ? reference.get() : null;
+        }
+    }
+    private static AwtFontCache awtFontCache = new AwtFontCache();
+
 
     /**
      * Determines if glyph layout is supported for this font
@@ -190,7 +227,7 @@ public class GlyphLayoutFontLoaderAwt
     {
         private final Map<TextAttribute, Object> textAttributes = new HashMap<>();
 
-        protected Map<TextAttribute, Object> getTextAttributes()
+        public Map<TextAttribute, Object> getTextAttributes()
         {
             // always return an unmodifiableMap, so that internal state can not be changed
             // by changing the returned map
@@ -208,5 +245,16 @@ public class GlyphLayoutFontLoaderAwt
             textAttributes.put(TextAttribute.LIGATURES, TextAttribute.LIGATURES_ON);
             return this;
         }
+        /**
+         * Returns a String for Attributes, useable as key
+         *
+         * @return String for Attributes
+         */
+        public String getAttributeString() {
+            return String.format("K%s-L%s}",
+                    textAttributes.get(TextAttribute.KERNING),
+                    textAttributes.get(TextAttribute.LIGATURES));
+        }
+
     }
 }
