@@ -23,6 +23,7 @@ import java.awt.font.TextAttribute;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -128,10 +129,7 @@ public class GlyphLayoutFontLoaderAwt
         // Copy font stream into memory to read it twice for creation of PDType0Font and AWT Font
         byte[] fontBytes = IOUtils.toByteArray(inputStream);
         PDType0Font pdType0Font = loadPDType0Font(pdDocument, fontBytes, embedSubset);
-        try (ByteArrayInputStream bais = new ByteArrayInputStream(fontBytes))
-        {
-            loadAwtFont(pdType0Font, bais, fontOptions);
-        }
+        loadAwtFont(pdType0Font, fontBytes, fontOptions);
         return pdType0Font;
     }
 
@@ -139,12 +137,12 @@ public class GlyphLayoutFontLoaderAwt
      * Loads the AWT font needed for layout
      *
      * @param pdType0Font PDFBox font
-     * @param inputStream of the font file
+     * @param fontBytes of the font file
      * @param fontOptions Options for font
      * @throws IOException if font can not be loaded
      * @throws FontFormatException if the font is bad
      */
-    protected void loadAwtFont(PDType0Font pdType0Font, InputStream inputStream, FontOptions fontOptions)
+    protected void loadAwtFont(PDType0Font pdType0Font, byte[] fontBytes, FontOptions fontOptions)
             throws FontFormatException, IOException
     {
         if (fontOptions == null)
@@ -153,9 +151,12 @@ public class GlyphLayoutFontLoaderAwt
         }
         if (!awtFontMap.containsKey(pdType0Font))
         {
-            Font awtFont = Font.createFont(Font.TRUETYPE_FONT, inputStream)
-                    .deriveFont(fontOptions.getTextAttributes());
-            awtFontMap.put(pdType0Font, awtFont);
+            try (ByteArrayInputStream bais = new ByteArrayInputStream(fontBytes)) {
+                int hashCode = Arrays.hashCode(fontBytes);
+                Font awtFont = Font.createFont(Font.TRUETYPE_FONT, bais)
+                        .deriveFont(fontOptions.getTextAttributes());
+                awtFontMap.put(pdType0Font, awtFont);
+            }
         }
     }
 
