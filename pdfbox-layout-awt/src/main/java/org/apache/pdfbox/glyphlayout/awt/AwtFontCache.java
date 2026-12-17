@@ -17,7 +17,7 @@
 
 package org.apache.pdfbox.glyphlayout.awt;
 
-import java.awt.Font;
+import java.awt.*;
 import java.lang.ref.SoftReference;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;

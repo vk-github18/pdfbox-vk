@@ -17,8 +17,12 @@
 
 package org.apache.pdfbox.glyphlayout.awt;
 
-import java.awt.Font;
-import java.awt.FontFormatException;
+import org.apache.pdfbox.io.RandomAccessReadBuffer;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.font.PDFont;
+import org.apache.pdfbox.pdmodel.font.PDType0Font;
+
+import java.awt.*;
 import java.awt.font.TextAttribute;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -29,12 +33,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
-import org.apache.pdfbox.io.IOUtils;
-
-import org.apache.pdfbox.io.RandomAccessReadBuffer;
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.font.PDFont;
-import org.apache.pdfbox.pdmodel.font.PDType0Font;
 
 /**
  * Loads the PDType0Font and awt.Font for GlyphLayoutProcessorAwt
@@ -127,7 +125,7 @@ public class GlyphLayoutFontLoaderAwt
         Objects.requireNonNull(inputStream, "InputStream must not be null");
 
         // Copy font stream into memory to read it twice for creation of PDType0Font and AWT Font
-        byte[] fontBytes = IOUtils.toByteArray(inputStream);
+        byte[] fontBytes = inputStream.readAllBytes();
         PDType0Font pdType0Font = loadPDType0Font(pdDocument, fontBytes, embedSubset);
         loadAwtFont(pdType0Font, fontBytes, fontOptions);
         return pdType0Font;
@@ -147,7 +145,7 @@ public class GlyphLayoutFontLoaderAwt
     {
         if (fontOptions == null)
         {
-            fontOptions = new GlyphLayoutFontLoaderAwt.FontOptions();
+            fontOptions = new FontOptions();
         }
         if (!awtFontMap.containsKey(pdType0Font))
         {
@@ -163,7 +161,16 @@ public class GlyphLayoutFontLoaderAwt
 
     }
 
-    protected  Font getAwtFont(InputStream inputStream, FontOptions fontOptions,
+    /**
+     * Get AWT font from cache or create a new font object
+     * @param inputStream input stream of font
+     * @param fontOptions font options
+     * @param key key for cache
+     * @return AWT font
+     * @throws IOException if an i/o error occurs
+     * @throws FontFormatException if the font format is wrong
+     */
+    protected Font getAwtFont(InputStream inputStream, FontOptions fontOptions,
                                String key) throws IOException, FontFormatException {
         AwtFontCache awtFontCache = AwtFontCache.getInstance();
         Font awtFont = awtFontCache.get(key);
@@ -174,8 +181,6 @@ public class GlyphLayoutFontLoaderAwt
         }
         return awtFont;
     }
-
-
 
     /**
      * Determines if glyph layout is supported for this font
@@ -224,16 +229,17 @@ public class GlyphLayoutFontLoaderAwt
             textAttributes.put(TextAttribute.LIGATURES, TextAttribute.LIGATURES_ON);
             return this;
         }
+
         /**
-         * Returns a String for Attributes, usable as key
+         * Returns a string for attributes, usable as key
          *
-         * @return String for Attributes
+         * @return string for attributes
          */
-        public String getAttributeString() {
+        public String getAttributeString()
+        {
             return String.format("K%s-L%s}",
                     textAttributes.get(TextAttribute.KERNING),
                     textAttributes.get(TextAttribute.LIGATURES));
         }
-
     }
 }

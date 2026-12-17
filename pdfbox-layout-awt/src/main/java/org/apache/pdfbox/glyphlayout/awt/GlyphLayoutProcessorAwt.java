@@ -18,8 +18,15 @@
 package org.apache.pdfbox.glyphlayout.awt;
 
 
-import java.awt.Font;
-import java.awt.FontFormatException;
+import org.apache.pdfbox.pdmodel.AbstractGlyphLayoutProcessor;
+import org.apache.pdfbox.pdmodel.ContentStreamForGlyphLayoutInterface;
+import org.apache.pdfbox.pdmodel.GlyphLayoutProcessorInterface;
+import org.apache.pdfbox.pdmodel.GlyphsAndPositions;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.font.PDFont;
+import org.apache.pdfbox.pdmodel.font.PDType0Font;
+
+import java.awt.*;
 import java.awt.font.FontRenderContext;
 import java.awt.font.GlyphVector;
 import java.awt.geom.AffineTransform;
@@ -29,17 +36,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Objects;
 
-import org.apache.pdfbox.pdmodel.AbstractGlyphLayoutProcessor;
-import org.apache.pdfbox.pdmodel.ContentStreamForGlyphLayoutInterface;
-import org.apache.pdfbox.pdmodel.GlyphLayoutProcessorInterface;
-import org.apache.pdfbox.pdmodel.GlyphsAndPositions;
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.font.PDFont;
-import org.apache.pdfbox.pdmodel.font.PDType0Font;
-
 
 /**
- * Processor for glyph layout. Note that this will work fully only in JDK9 or higher.
+ * Processor for glyph layout.
+ * <p>
+ * Note that this will work fully only in JDK9 or higher.
  * DIN 91379 characters will work with JDK8.
  * <p>
  * Use an object of this class only in one thread.
@@ -55,7 +56,7 @@ public class GlyphLayoutProcessorAwt extends AbstractGlyphLayoutProcessor implem
      *
      * @param options options for glyph layout processor
      */
-    public GlyphLayoutProcessorAwt(GlyphLayoutProcessorAwt.Options options)
+    public GlyphLayoutProcessorAwt(Options options)
     {
         super(options);
     }
@@ -88,12 +89,10 @@ public class GlyphLayoutProcessorAwt extends AbstractGlyphLayoutProcessor implem
         int firstMissingCharacter = awtFont.canDisplayUpTo(text);
         if (firstMissingCharacter != -1)
         {
-            char c = text.charAt(firstMissingCharacter);
             int codepoint = text.codePointAt(firstMissingCharacter);
-
             throw new IllegalArgumentException(
-                    String.format("Missing glyph in font '%s' for the character '%c', codePoint: %d (U+%04x).",
-                            awtFont.getName(), c, codepoint, codepoint));
+                    String.format("Missing glyph in font '%s' for the character '%s', codePoint: %d (U+%04x).",
+                            awtFont.getName(), new String(Character.toChars(codepoint)), codepoint, codepoint));
         }
     }
 
