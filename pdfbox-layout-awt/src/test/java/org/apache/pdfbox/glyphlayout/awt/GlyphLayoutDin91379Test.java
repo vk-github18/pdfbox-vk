@@ -27,6 +27,10 @@ import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileStore;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import org.apache.pdfbox.Loader;
 
@@ -50,7 +54,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class GlyphLayoutDin91379Test extends TestBase
 {
     static String LATIN_CHARS_DIN_91379 =
-                    "DIN 91379: Characters in Unicode for the electronic processing of names\n"
+            "DIN 91379: Characters in Unicode for the electronic processing of names\n"
                     + "and data exchange in Europe\n"
                     + "Font used: Arimo-Regular.ttf\n"
                     + "bll; Latin Letters (normative)\n"
@@ -119,6 +123,44 @@ class GlyphLayoutDin91379Test extends TestBase
     }
 
     /**
+     * Get the FileStore for temp dir
+     */
+    protected FileStore getTempFileStore() throws IOException {
+        String tmpDirsLocation = System.getProperty("java.io.tmpdir");
+        Path dir = Paths.get(tmpDirsLocation);
+        dir = dir.toRealPath();
+        return Files.getFileStore(dir);
+    }
+
+    /**
+     * Test of caching.
+     * Without caching every creation of an awt.Font object creates a temporary file,
+     * temp space is filling up for long-running programs.
+     *
+     * With caching, only one awt.Font is created for a font and the font attributes,
+     * only few temp files are needed.
+     *
+     * All fonts used in this test have been used and cached before, so no additional
+     * temp space is needed.
+     *
+     * @throws IOException
+     * @throws FontFormatException
+     * @throws URISyntaxException
+     */
+    @Test
+    void testCaching() throws IOException, FontFormatException, URISyntaxException
+    {
+        FileStore fs = getTempFileStore();
+        long freeSpaceBefore = fs.getUsableSpace();
+
+        for (int i=0;  i<10; i++) {
+            testGlyphLayoutDin91379(true, "_ActualText");
+        }
+        assertEquals(freeSpaceBefore, fs.getUsableSpace(), "Fonts are not cached properly, " +
+                "otherwise no additional temp space would have been used");
+    }
+
+    /**
      * Test GlyphLayoutProcessorAwt with letters and sequences from DIN 91379
      * @param useActualText
      * @throws IOException
@@ -165,7 +207,7 @@ class GlyphLayoutDin91379Test extends TestBase
         try (PDDocument doc = Loader.loadPDF(new File(outputPDFFilename)))
         {
             assertEquals(1, doc.getNumberOfPages());
-            
+
             PDFTextStripper stripper = new PDFTextStripper();
             String s = stripper.getText(doc);
             try (OutputStream os = new FileOutputStream(outputTextFilename))
@@ -188,7 +230,7 @@ class GlyphLayoutDin91379Test extends TestBase
      * break the text into lines and show them
      */
     private void showComposites(PDPageContentStream cs, PDType0Font font, float fontSize,
-            float x, float y, String s) throws IOException
+                                float x, float y, String s) throws IOException
     {
 
         s = s.replace("\t", "    ");
