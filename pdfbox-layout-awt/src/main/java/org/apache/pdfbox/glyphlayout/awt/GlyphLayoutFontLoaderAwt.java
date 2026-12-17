@@ -153,6 +153,7 @@ public class GlyphLayoutFontLoaderAwt
         {
             try (ByteArrayInputStream bais = new ByteArrayInputStream(fontBytes)) {
                 int hashCode = Arrays.hashCode(fontBytes);
+                int size = fontBytes.length;
                 Font awtFont = Font.createFont(Font.TRUETYPE_FONT, bais)
                         .deriveFont(fontOptions.getTextAttributes());
                 awtFontMap.put(pdType0Font, awtFont);
