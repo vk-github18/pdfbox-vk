@@ -148,6 +148,9 @@ class GlyphLayoutDin91379Test extends TestBase
     @Test
     void testCaching() throws IOException, FontFormatException, URISyntaxException
     {
+        // run the test once
+        testGlyphLayoutDin91379(true, "_ActualText");
+        // fonts should be cached now
         int numberOfTempFontFilesBefore = getNumberOfTempFontFiles();
 
         for (int i=0;  i<10; i++) {
