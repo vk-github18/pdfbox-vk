@@ -123,13 +123,15 @@ class GlyphLayoutDin91379Test extends TestBase
     }
 
     /**
-     * Get the FileStore for temp dir
+     * Get the number of temp font files
+     * that follow the pattern "+~JF*"
      */
-    protected FileStore getTempFileStore() throws IOException {
+    protected int getNumberOfTempFontFiles() throws IOException {
         String tmpDirsLocation = System.getProperty("java.io.tmpdir");
-        Path dir = Paths.get(tmpDirsLocation);
-        dir = dir.toRealPath();
-        return Files.getFileStore(dir);
+        File tmpDir = new File(tmpDirsLocation);
+        String pattern = "\\+~JF.*";
+        String[] fileList = tmpDir.list((dir,name) -> name.matches(pattern));
+        return fileList.length;
     }
 
     /**
@@ -150,14 +152,13 @@ class GlyphLayoutDin91379Test extends TestBase
     @Test
     void testCaching() throws IOException, FontFormatException, URISyntaxException
     {
-        FileStore fs = getTempFileStore();
-        long freeSpaceBefore = fs.getUsableSpace();
+        int numberOfTempFontFilesBefore = getNumberOfTempFontFiles();
 
         for (int i=0;  i<10; i++) {
             testGlyphLayoutDin91379(true, "_ActualText");
         }
-        assertEquals(freeSpaceBefore, fs.getUsableSpace(), "Fonts are not cached properly, " +
-                "otherwise no additional temp space would have been used");
+        assertEquals(numberOfTempFontFilesBefore, getNumberOfTempFontFiles(), "Fonts are not cached properly, "
+                + "otherwise no additional temp filse would have been created");
     }
 
     /**

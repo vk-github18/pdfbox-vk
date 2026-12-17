@@ -25,10 +25,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 import org.apache.pdfbox.io.RandomAccessReadBuffer;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -247,12 +249,14 @@ public class GlyphLayoutFontLoaderAwt
          * Returns a string for attributes, usable as key
          *
          * @return string for attributes
+         * Created with GitHub Copilot
          */
         public String getAttributeString()
         {
-            return String.format("K%s-L%s}",
-                    textAttributes.get(TextAttribute.KERNING),
-                    textAttributes.get(TextAttribute.LIGATURES));
+            return textAttributes.entrySet().stream()
+                    .sorted(Comparator.comparing(entry -> entry.getKey().toString()))
+                    .map(entry -> entry.getKey() + "=" + entry.getValue())
+                    .collect(Collectors.joining("-", "-", "-"));
         }
     }
 }
