@@ -23,7 +23,8 @@ import java.awt.font.TextAttribute;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Arrays;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -51,6 +52,16 @@ public class GlyphLayoutFontLoaderAwt
      * Mapping from PDFBox font to AWT font
      */
     protected final Map<PDType0Font, Font> awtFontMap = new ConcurrentHashMap<>();
+
+    MessageDigest digest;
+
+    {
+        try {
+            digest = MessageDigest.getInstance("SHA-256");
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
     /**
      * Loads the AWT font needed for layout
@@ -153,15 +164,28 @@ public class GlyphLayoutFontLoaderAwt
         if (!awtFontMap.containsKey(pdType0Font))
         {
             try (ByteArrayInputStream bais = new ByteArrayInputStream(fontBytes)) {
-                int hashCode = Arrays.hashCode(fontBytes);
-                int size = fontBytes.length;
-                String key = String.format("%s-%s-%d-%d", pdType0Font.getName(), fontOptions.getAttributeString(),
-                        hashCode, size);
+                String key = fontKey(pdType0Font.getName(), fontOptions.getAttributeString(), fontBytes);
                 Font awtFont = getOrCreateAwtFont(bais, fontOptions, key);
                 awtFontMap.put(pdType0Font, awtFont);
             }
         }
 
+    }
+
+    private static String fontKey(String name, String attributes, byte[] fontBytes)
+    {
+        byte[] digest = null;
+        try {
+            digest = MessageDigest.getInstance("SHA-256").digest(fontBytes);
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException(e);
+        }
+        StringBuilder hex = new StringBuilder(digest.length * 2);
+        for (byte b : digest)
+        {
+            hex.append(String.format("%02x", b & 0xff));
+        }
+        return name + "-" + attributes + "-" + hex;
     }
 
     /**
