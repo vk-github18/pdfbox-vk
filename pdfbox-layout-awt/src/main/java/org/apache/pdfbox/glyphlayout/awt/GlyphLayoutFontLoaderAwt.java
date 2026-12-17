@@ -23,6 +23,7 @@ import java.awt.font.TextAttribute;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -47,7 +48,7 @@ public class GlyphLayoutFontLoaderAwt
     /**
      * Mapping from PDFBox font to AWT font
      */
-    private final Map<PDType0Font, Font> awtFontMap = new ConcurrentHashMap<>();
+    protected final Map<PDType0Font, Font> awtFontMap = new ConcurrentHashMap<>();
 
     /**
      * Loads the AWT font needed for layout
@@ -124,12 +125,10 @@ public class GlyphLayoutFontLoaderAwt
     {
         Objects.requireNonNull(inputStream, "InputStream must not be null");
 
+        // Copy font stream into memory to read it twice for creation of PDType0Font and AWT Font
         byte[] fontBytes = inputStream.readAllBytes();
         PDType0Font pdType0Font = loadPDType0Font(pdDocument, fontBytes, embedSubset);
-        try (ByteArrayInputStream bais = new ByteArrayInputStream(fontBytes))
-        {
-            loadAwtFont(pdType0Font, bais, fontOptions);
-        }
+        loadAwtFont(pdType0Font, fontBytes, fontOptions);
         return pdType0Font;
     }
 
@@ -137,12 +136,12 @@ public class GlyphLayoutFontLoaderAwt
      * Loads the AWT font needed for layout
      *
      * @param pdType0Font PDFBox font
-     * @param inputStream of the font file
+     * @param fontBytes of the font file
      * @param fontOptions Options for font
      * @throws IOException if font can not be loaded
      * @throws FontFormatException if the font is bad
      */
-    protected void loadAwtFont(PDType0Font pdType0Font, InputStream inputStream, FontOptions fontOptions)
+    protected void loadAwtFont(PDType0Font pdType0Font, byte[] fontBytes, FontOptions fontOptions)
             throws FontFormatException, IOException
     {
         if (fontOptions == null)
@@ -151,10 +150,37 @@ public class GlyphLayoutFontLoaderAwt
         }
         if (!awtFontMap.containsKey(pdType0Font))
         {
-            Font awtFont = Font.createFont(Font.TRUETYPE_FONT, inputStream)
-                    .deriveFont(fontOptions.getTextAttributes());
-            awtFontMap.put(pdType0Font, awtFont);
+            try (ByteArrayInputStream bais = new ByteArrayInputStream(fontBytes)) {
+                int hashCode = Arrays.hashCode(fontBytes);
+                int size = fontBytes.length;
+                String key = String.format("%s-%s-%d-%d", pdType0Font.getName(), fontOptions.getAttributeString(),
+                        hashCode, size);
+                Font awtFont = getAwtFont(bais, fontOptions, key);
+                awtFontMap.put(pdType0Font, awtFont);
+            }
         }
+
+    }
+
+    /**
+     * Get AWT font from cache or create a new font object
+     * @param inputStream input stream of font
+     * @param fontOptions font options
+     * @param key key for cache
+     * @return AWT font
+     * @throws IOException if an i/o error occurs
+     * @throws FontFormatException if the font format is wrong
+     */
+    protected Font getAwtFont(InputStream inputStream, FontOptions fontOptions,
+                               String key) throws IOException, FontFormatException {
+        AwtFontCache awtFontCache = AwtFontCache.getInstance();
+        Font awtFont = awtFontCache.get(key);
+        if (awtFont == null) {
+            awtFont = Font.createFont(Font.TRUETYPE_FONT, inputStream)
+                    .deriveFont(fontOptions.getTextAttributes());
+            awtFontCache.put(key, awtFont);
+        }
+        return awtFont;
     }
 
     /**
@@ -186,7 +212,7 @@ public class GlyphLayoutFontLoaderAwt
     {
         private final Map<TextAttribute, Object> textAttributes = new HashMap<>();
 
-        protected Map<TextAttribute, Object> getTextAttributes()
+        public Map<TextAttribute, Object> getTextAttributes()
         {
             // always return an unmodifiableMap, so that internal state can not be changed
             // by changing the returned map
@@ -203,6 +229,18 @@ public class GlyphLayoutFontLoaderAwt
         {
             textAttributes.put(TextAttribute.LIGATURES, TextAttribute.LIGATURES_ON);
             return this;
+        }
+
+        /**
+         * Returns a string for attributes, usable as key
+         *
+         * @return string for attributes
+         */
+        public String getAttributeString()
+        {
+            return String.format("K%s-L%s}",
+                    textAttributes.get(TextAttribute.KERNING),
+                    textAttributes.get(TextAttribute.LIGATURES));
         }
     }
 }

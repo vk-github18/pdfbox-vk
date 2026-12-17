@@ -27,6 +27,10 @@ import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileStore;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import org.apache.pdfbox.Loader;
 
@@ -116,6 +120,44 @@ class GlyphLayoutDin91379Test extends TestBase
     void testGlyphLayoutDin91379UseActualText() throws IOException, FontFormatException, URISyntaxException
     {
         testGlyphLayoutDin91379(true, "_ActualText");
+    }
+
+    /**
+     * Get the FileStore for temp dir
+     */
+    protected FileStore getTempFileStore() throws IOException {
+        String tmpDirsLocation = System.getProperty("java.io.tmpdir");
+        Path dir = Paths.get(tmpDirsLocation);
+        dir = dir.toRealPath();
+        return Files.getFileStore(dir);
+    }
+
+    /**
+     * Test of caching.
+     * Without caching every creation of an awt.Font object creates a temporary file,
+     * temp space is filling up for long-running programs.
+     *
+     * With caching, only one awt.Font is created for a font and the font attributes,
+     * only few temp files are needed.
+     *
+     * All fonts used in this test have been used and cached before, so no additional
+     * temp space is needed.
+     *
+     * @throws IOException
+     * @throws FontFormatException
+     * @throws URISyntaxException
+     */
+    @Test
+    void testCaching() throws IOException, FontFormatException, URISyntaxException
+    {
+        FileStore fs = getTempFileStore();
+        long freeSpaceBefore = fs.getUsableSpace();
+
+        for (int i=0;  i<10; i++) {
+            testGlyphLayoutDin91379(true, "_ActualText");
+        }
+        assertEquals(freeSpaceBefore, fs.getUsableSpace(), "Fonts are not cached properly, " +
+                "otherwise no additional temp space would have been used");
     }
 
     /**
