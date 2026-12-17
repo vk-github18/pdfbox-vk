@@ -127,7 +127,7 @@ class GlyphLayoutDin91379Test extends TestBase
         File tmpDir = new File(tmpDirsLocation);
         String pattern = "\\+~JF.*";
         String[] fileList = tmpDir.list((dir,name) -> name.matches(pattern));
-        return fileList.length;
+        return fileList == null ? 0 : fileList.length;
     }
 
     /**

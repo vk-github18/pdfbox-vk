@@ -172,6 +172,15 @@ public class GlyphLayoutFontLoaderAwt
 
     }
 
+    /**
+     * Create a key for the font
+     * @param name
+     * @param attributes
+     * @param fontBytes
+     * @return
+     *
+     * Created with Copilot
+     */
     private static String fontKey(String name, String attributes, byte[] fontBytes)
     {
         byte[] digest = null;
@@ -197,15 +206,18 @@ public class GlyphLayoutFontLoaderAwt
      * @throws IOException if an i/o error occurs
      * @throws FontFormatException if the font format is wrong
      */
-    protected synchronized Font getOrCreateAwtFont(InputStream inputStream, FontOptions fontOptions,
+    protected Font getOrCreateAwtFont(InputStream inputStream, FontOptions fontOptions,
                                                    String key) throws IOException, FontFormatException {
         AwtFontCache awtFontCache = AwtFontCache.getInstance();
-        Font awtFont = awtFontCache.get(key);
-        if (awtFont == null) {
-            awtFont = createAwtFont(inputStream, fontOptions);
-            awtFontCache.put(key, awtFont);
+        synchronized (awtFontCache)
+        {
+            Font awtFont = awtFontCache.get(key);
+            if (awtFont == null) {
+                awtFont = createAwtFont(inputStream, fontOptions);
+                awtFontCache.put(key, awtFont);
+            }
+            return awtFont;
         }
-        return awtFont;
     }
 
     /**
