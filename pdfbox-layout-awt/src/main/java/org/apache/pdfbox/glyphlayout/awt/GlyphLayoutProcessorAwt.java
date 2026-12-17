@@ -74,7 +74,8 @@ public class GlyphLayoutProcessorAwt extends AbstractGlyphLayoutProcessor implem
      * Create GlyphLayoutFontLoaderAwt
      * can be overridden by subclasses
      */
-    protected GlyphLayoutFontLoaderAwt createGlyphLayoutFontLoaderAwt() {
+    protected GlyphLayoutFontLoaderAwt createGlyphLayoutFontLoaderAwt()
+    {
         return new GlyphLayoutFontLoaderAwt();
     }
 

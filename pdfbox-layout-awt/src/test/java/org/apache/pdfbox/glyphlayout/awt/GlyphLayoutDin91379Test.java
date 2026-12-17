@@ -119,48 +119,6 @@ class GlyphLayoutDin91379Test extends TestBase
     }
 
     /**
-     * Get the number of temp font files
-     * that follow the pattern "+~JF*"
-     */
-    protected int getNumberOfTempFontFiles() throws IOException {
-        String tmpDirsLocation = System.getProperty("java.io.tmpdir");
-        File tmpDir = new File(tmpDirsLocation);
-        String pattern = "\\+~JF.*";
-        String[] fileList = tmpDir.list((dir,name) -> name.matches(pattern));
-        return fileList == null ? 0 : fileList.length;
-    }
-
-    /**
-     * Test of caching.
-     * Without caching every creation of an awt.Font object creates a temporary file,
-     * temp space is filling up for long-running programs.
-     *
-     * With caching, only one awt.Font is created for a font and the font attributes,
-     * only few temp files are needed.
-     *
-     * All fonts used in this test have been used and cached before, so no additional
-     * temp space is needed.
-     *
-     * @throws IOException
-     * @throws FontFormatException
-     * @throws URISyntaxException
-     */
-    @Test
-    void testCaching() throws IOException, FontFormatException, URISyntaxException
-    {
-        // run the test once
-        testGlyphLayoutDin91379(true, "_ActualText");
-        // fonts should be cached now
-        int numberOfTempFontFilesBefore = getNumberOfTempFontFiles();
-
-        for (int i=0;  i<10; i++) {
-            testGlyphLayoutDin91379(true, "_ActualText");
-        }
-        assertEquals(numberOfTempFontFilesBefore, getNumberOfTempFontFiles(), "Fonts are not cached properly, "
-                + "otherwise no additional temp filse would have been created");
-    }
-
-    /**
      * Test GlyphLayoutProcessorAwt with letters and sequences from DIN 91379
      * @param useActualText
      * @throws IOException
