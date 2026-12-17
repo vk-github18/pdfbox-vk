@@ -23,7 +23,6 @@ import java.awt.font.TextAttribute;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.ref.SoftReference;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -166,9 +165,9 @@ public class GlyphLayoutFontLoaderAwt
 
     protected  Font getAwtFont(InputStream inputStream, FontOptions fontOptions,
                                String key) throws IOException, FontFormatException {
+        AwtFontCache awtFontCache = AwtFontCache.getInstance();
         Font awtFont = awtFontCache.get(key);
         if (awtFont == null) {
-            System.out.println("Creating font for " + key);
             awtFont = Font.createFont(Font.TRUETYPE_FONT, inputStream)
                     .deriveFont(fontOptions.getTextAttributes());
             awtFontCache.put(key, awtFont);
@@ -176,26 +175,6 @@ public class GlyphLayoutFontLoaderAwt
         return awtFont;
     }
 
-    // See PdfBox FontCache
-    private static class AwtFontCache {
-        private final Map<String, SoftReference<Font>> cache = new ConcurrentHashMap<>();
-
-        /**
-         */
-        public void put(String key, Font font)
-        {
-            cache.put(key, new SoftReference<>(font));
-        }
-
-        /**
-         */
-        public Font get(String key)
-        {
-            SoftReference<Font> reference = cache.get(key);
-            return reference != null ? reference.get() : null;
-        }
-    }
-    private static AwtFontCache awtFontCache = new AwtFontCache();
 
 
     /**
@@ -246,7 +225,7 @@ public class GlyphLayoutFontLoaderAwt
             return this;
         }
         /**
-         * Returns a String for Attributes, useable as key
+         * Returns a String for Attributes, usable as key
          *
          * @return String for Attributes
          */
