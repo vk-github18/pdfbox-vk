@@ -53,16 +53,6 @@ public class GlyphLayoutFontLoaderAwt
      */
     protected final Map<PDType0Font, Font> awtFontMap = new ConcurrentHashMap<>();
 
-    MessageDigest digest;
-
-    {
-        try {
-            digest = MessageDigest.getInstance("SHA-256");
-        } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
     /**
      * Loads the AWT font needed for layout
      *
