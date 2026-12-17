@@ -205,7 +205,7 @@ public class GlyphLayoutProcessorAwt extends AbstractGlyphLayoutProcessor implem
 
         int localFlags = bidiLevel % 2 == 0 ? Font.LAYOUT_LEFT_TO_RIGHT : Font.LAYOUT_RIGHT_TO_LEFT;
 
-        Font awtFont = glyphLayoutFontLoaderAwt.getAwtFont(font).deriveFont(fontSize);
+        Font awtFont = glyphLayoutFontLoaderAwt.getOrCreateAwtFont(font).deriveFont(fontSize);
 
         checkMissingGlyphs(text, awtFont);
 

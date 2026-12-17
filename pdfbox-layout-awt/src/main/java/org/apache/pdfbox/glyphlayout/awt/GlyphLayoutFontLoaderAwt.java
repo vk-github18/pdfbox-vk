@@ -155,7 +155,7 @@ public class GlyphLayoutFontLoaderAwt
                 int size = fontBytes.length;
                 String key = String.format("%s-%s-%d-%d", pdType0Font.getName(), fontOptions.getAttributeString(),
                         hashCode, size);
-                Font awtFont = getAwtFont(bais, fontOptions, key);
+                Font awtFont = getOrCreateAwtFont(bais, fontOptions, key);
                 awtFontMap.put(pdType0Font, awtFont);
             }
         }
@@ -164,23 +164,35 @@ public class GlyphLayoutFontLoaderAwt
 
     /**
      * Get AWT font from cache or create a new font object
-     * @param inputStream input stream of font
+     * @param inputStream input stream of the font
      * @param fontOptions font options
      * @param key key for cache
      * @return AWT font
      * @throws IOException if an i/o error occurs
      * @throws FontFormatException if the font format is wrong
      */
-    protected synchronized Font getAwtFont(InputStream inputStream, FontOptions fontOptions,
-                               String key) throws IOException, FontFormatException {
+    protected synchronized Font getOrCreateAwtFont(InputStream inputStream, FontOptions fontOptions,
+                                                   String key) throws IOException, FontFormatException {
         AwtFontCache awtFontCache = AwtFontCache.getInstance();
         Font awtFont = awtFontCache.get(key);
         if (awtFont == null) {
-            awtFont = Font.createFont(Font.TRUETYPE_FONT, inputStream)
-                    .deriveFont(fontOptions.getTextAttributes());
+            awtFont = createAwtFont(inputStream, fontOptions);
             awtFontCache.put(key, awtFont);
         }
         return awtFont;
+    }
+
+    /**
+     * Creates a new AWT font
+     * @param inputStream  input stream of the font
+     * @param fontOptions font options
+     * @return new AWT font
+     * @throws IOException if an i/o error occurs
+     * @throws FontFormatException if the font format is wrong
+     */
+    protected Font createAwtFont(InputStream inputStream, FontOptions fontOptions) throws FontFormatException, IOException {
+        return Font.createFont(Font.TRUETYPE_FONT, inputStream)
+                .deriveFont(fontOptions.getTextAttributes());
     }
 
     /**
@@ -200,7 +212,7 @@ public class GlyphLayoutFontLoaderAwt
      * @param font PDFBox font
      * @return AWT font if available
      */
-    public Font getAwtFont(PDType0Font font)
+    public Font getOrCreateAwtFont(PDType0Font font)
     {
         return awtFontMap.get(font);
     }
