@@ -112,7 +112,7 @@ public class GlyphLayoutFontLoaderAwt
     }
 
     /**
-     * Loads the AWT font needed for layout
+     * Loads the PDType0Font and the AWT font needed for layout
      *
      * @param pdDocument document
      * @param inputStream of the font
@@ -154,9 +154,9 @@ public class GlyphLayoutFontLoaderAwt
         if (!awtFontMap.containsKey(pdType0Font))
         {
             try (ByteArrayInputStream bais = new ByteArrayInputStream(fontBytes)) {
-                String key = fontKey(pdType0Font.getName(), fontOptions.getAttributeString(), fontBytes);
-                Font awtFont = getOrCreateAwtFont(bais, fontOptions, key);
-                awtFontMap.put(pdType0Font, awtFont);
+                String key = fontKey(pdType0Font.getName(), fontBytes);
+                Font derivedAwtFont = getOrCreateAwtFont(bais, key, fontOptions);
+                awtFontMap.put(pdType0Font, derivedAwtFont);
             }
         }
 
@@ -164,14 +164,13 @@ public class GlyphLayoutFontLoaderAwt
 
     /**
      * Create a key for the font
-     * @param name
-     * @param attributes
-     * @param fontBytes
-     * @return
+     * @param name name of font
+     * @param fontBytes bytes of font
+     * @return key for cache
      *
      * Created with Copilot
      */
-    private static String fontKey(String name, String attributes, byte[] fontBytes)
+    protected static String fontKey(String name, byte[] fontBytes)
     {
         byte[] digest = null;
         try {
@@ -179,48 +178,57 @@ public class GlyphLayoutFontLoaderAwt
         } catch (NoSuchAlgorithmException e) {
             throw new RuntimeException(e);
         }
-        StringBuilder hex = new StringBuilder(digest.length * 2);
+        StringBuilder key = new StringBuilder(name.length() + 1 + digest.length * 2);
+        key.append(name);
+        key.append('-');
+
         for (byte b : digest)
         {
-            hex.append(String.format("%02x", b & 0xff));
+            key.append(String.format("%02x", b & 0xff));
         }
-        return name + "-" + attributes + "-" + hex;
+        return key.toString();
     }
 
     /**
-     * Get AWT font from cache or create a new font object
+     * Get AWT font from cache or create a new font object, and put this into the cache
      * @param inputStream input stream of the font
-     * @param fontOptions font options
      * @param key key for cache
+     * @param fontOptions options for the font, like ligature or kerning
      * @return AWT font
      * @throws IOException if an i/o error occurs
      * @throws FontFormatException if the font format is wrong
      */
-    protected Font getOrCreateAwtFont(InputStream inputStream, FontOptions fontOptions,
-                                                   String key) throws IOException, FontFormatException {
+    protected Font getOrCreateAwtFont(InputStream inputStream, String key, FontOptions fontOptions)
+            throws IOException, FontFormatException
+    {
         AwtFontCache awtFontCache = AwtFontCache.getInstance();
+        boolean fontHasAttributes = !fontOptions.getTextAttributes().isEmpty();
+        String keyWithAttributes = fontHasAttributes ?
+                key + "-" + fontOptions.getAttributeString() :
+                key;
+
         synchronized (awtFontCache)
         {
-            Font awtFont = awtFontCache.get(key);
+            // first lookup with attributes
+            Font awtFont = awtFontCache.get(keyWithAttributes);
             if (awtFont == null) {
-                awtFont = createAwtFont(inputStream, fontOptions);
-                awtFontCache.put(key, awtFont);
+                // second lookup without attributes, if there are any attributes
+                if (fontHasAttributes) {
+                    awtFont = awtFontCache.get(key);
+                }
+                if (awtFont == null)
+                {
+                    awtFont = Font.createFont(Font.TRUETYPE_FONT, inputStream);
+                    awtFontCache.put(key, awtFont);
+                }
+                if (fontHasAttributes) {
+                    // if there are attributes, we derive the font and put the derived font also into the cache
+                    awtFont = awtFont.deriveFont(fontOptions.getTextAttributes());
+                    awtFontCache.put(keyWithAttributes, awtFont);
+                }
             }
             return awtFont;
         }
-    }
-
-    /**
-     * Creates a new AWT font
-     * @param inputStream  input stream of the font
-     * @param fontOptions font options
-     * @return new AWT font
-     * @throws IOException if an i/o error occurs
-     * @throws FontFormatException if the font format is wrong
-     */
-    protected Font createAwtFont(InputStream inputStream, FontOptions fontOptions) throws FontFormatException, IOException {
-        return Font.createFont(Font.TRUETYPE_FONT, inputStream)
-                .deriveFont(fontOptions.getTextAttributes());
     }
 
     /**
