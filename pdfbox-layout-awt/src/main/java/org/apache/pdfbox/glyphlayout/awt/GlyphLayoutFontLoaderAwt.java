@@ -154,23 +154,21 @@ public class GlyphLayoutFontLoaderAwt
         if (!awtFontMap.containsKey(pdType0Font))
         {
             try (ByteArrayInputStream bais = new ByteArrayInputStream(fontBytes)) {
-                String key = fontKey(pdType0Font.getName(), fontBytes);
+                String key = fontKey(fontBytes);
                 Font derivedAwtFont = getOrCreateAwtFont(bais, key, fontOptions);
                 awtFontMap.put(pdType0Font, derivedAwtFont);
             }
         }
-
     }
 
     /**
      * Create a key for the font
-     * @param name name of font
      * @param fontBytes bytes of font
      * @return key for cache
      *
      * Created with Copilot
      */
-    protected static String fontKey(String name, byte[] fontBytes)
+    protected static String fontKey(byte[] fontBytes)
     {
         byte[] digest = null;
         try {
@@ -178,9 +176,7 @@ public class GlyphLayoutFontLoaderAwt
         } catch (NoSuchAlgorithmException e) {
             throw new RuntimeException(e);
         }
-        StringBuilder key = new StringBuilder(name.length() + 1 + digest.length * 2);
-        key.append(name);
-        key.append('-');
+        StringBuilder key = new StringBuilder(digest.length * 2);
 
         for (byte b : digest)
         {
