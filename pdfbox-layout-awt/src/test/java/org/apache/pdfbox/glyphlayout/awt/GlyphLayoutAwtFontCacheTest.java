@@ -26,8 +26,6 @@ import java.awt.FontFormatException;
 import java.io.IOException;
 import java.io.InputStream;
 
-import java.net.URISyntaxException;
-
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
@@ -49,7 +47,6 @@ class GlyphLayoutAwtFontCacheTest extends TestBase
      *
      * @throws IOException
      * @throws FontFormatException
-     * @throws URISyntaxException
      */
     @Test
     void testCachingSameFont() throws IOException, FontFormatException
@@ -75,7 +72,6 @@ class GlyphLayoutAwtFontCacheTest extends TestBase
      *
      * @throws IOException
      * @throws FontFormatException
-     * @throws URISyntaxException
      */
     @Test
     void testCachingDifferentFont() throws IOException, FontFormatException
@@ -106,7 +102,6 @@ class GlyphLayoutAwtFontCacheTest extends TestBase
      *
      * @throws IOException
      * @throws FontFormatException
-     * @throws URISyntaxException
      */
     @Test
     void testCachingDifferentOptions() throws IOException, FontFormatException
