@@ -109,7 +109,7 @@ class GlyphLayoutAwtFontCacheTest extends TestBase
      * @throws URISyntaxException
      */
     @Test
-    void testCachingDifferentOption() throws IOException, FontFormatException
+    void testCachingDifferentOptions() throws IOException, FontFormatException
     {
         String fontPath = "/ttf/DejaVuSans.ttf";
         GlyphLayoutFontLoaderAwt.FontOptions[] fontOptions = new GlyphLayoutFontLoaderAwt.FontOptions[]
